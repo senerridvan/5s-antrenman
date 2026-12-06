@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5S Arama Antrenmanı</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Barlow:wght@400;600&display=swap">
+<style>
+/*
+VOICE: atölye eğitimi — net, kısa, oyun gibi ama iş odaklı.
+IDEA: döşeme tezgahının üstü ve duvardaki gölge panosu (pegboard).
+PICTURE: oyun tahtası; önce dağınık tezgah, sonra renk kodlu, adresli pano.
+COLOUR and TYPE: sunta/kontrplak zemini, koyu antrasit mürekkep, 5S bölge renkleri; Barlow Condensed + Barlow.
+LAYOUT: üstte görev şeridi ve kronometre, altında tahta, sonda sonuç ve kazanç hesabı.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#f4efe6,#1b1a18);--ink:light-dark(#22211f,#efe9de);--soft:light-dark(#5b564d,#b9b1a3);--board:light-dark(#d8bf94,#5a4a33);--board2:light-dark(#cfb385,#4d3f2b);--tile:light-dark(#f7f1e4,#3a342b);--line:light-dark(#bfa57a,#6d5c43);--acc:#e8572a;--ok:#2e9e5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:'Barlow Condensed',Arial Narrow,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px);text-wrap:balance}
+h2{font-size:30px}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top p{margin:6px 0 0;color:var(--soft);max-width:62ch}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;background:var(--ink);color:var(--bg);border-radius:12px;padding:12px 18px;margin-top:20px}
+.task{font-family:'Barlow Condensed',sans-serif;font-size:clamp(22px,3vw,32px);font-weight:700}
+.task small{display:block;font:600 14px Barlow,sans-serif;opacity:.75}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font:600 14px Barlow,sans-serif;color:#fff;margin-left:8px;vertical-align:middle}
+.clock{font:700 clamp(28px,4vw,40px) 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cnt{font-weight:600;white-space:nowrap;opacity:.8}
+.boardwrap{margin-top:14px;border-radius:14px;background:var(--board);border:6px solid var(--board2);box-shadow:0 10px 30px rgba(0,0,0,.18);overflow:hidden}
+#mess{position:relative;height:clamp(440px,62vw,620px)}
+.t{position:absolute;padding:8px 10px;border-radius:6px;background:var(--tile);border:1px solid var(--line);font-size:14px;font-weight:600;line-height:1.15;cursor:pointer;box-shadow:0 2px 0 var(--line),0 4px 10px rgba(0,0,0,.15);text-align:center;width:118px;transition:transform .25s}
+.t:focus-visible,.slot:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bad{background:#f3c2b6!important;color:#22211f}
+.good{background:#bfe6cd!important;color:#22211f}
+#tidy{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding:12px}
+.zone{background:var(--board2);border-radius:10px;padding:8px;background-image:radial-gradient(circle,rgba(0,0,0,.22) 1.5px,transparent 2px);background-size:16px 16px}
+.zone h3{margin:0 0 8px;color:#fff;font:700 18px 'Barlow Condensed',sans-serif;padding:6px 10px;border-radius:6px}
+.slot{display:flex;gap:8px;align-items:center;width:100%;min-height:44px;margin-bottom:6px;border-radius:6px;border:2px dashed var(--line);background:var(--tile);color:var(--ink);font:600 14px Barlow,sans-serif;text-align:left;padding:6px 8px;cursor:pointer}
+.slot b{font:700 13px 'Barlow Condensed',sans-serif;color:#fff;padding:1px 6px;border-radius:4px;flex:none}
+.removed{margin:0;padding:8px 14px 12px;color:var(--soft);font-size:14px}
+button.main{font:700 20px 'Barlow Condensed',sans-serif;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 26px;min-height:48px;cursor:pointer}
+button.ghost{font:600 16px Barlow,sans-serif;background:transparent;color:var(--ink);border:2px solid var(--ink);border-radius:10px;padding:10px 20px;min-height:44px;cursor:pointer}
+.intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start;margin-top:20px}
+.steps{margin:0;padding-left:22px}.steps li{margin-bottom:8px}
+.card{background:var(--tile);border:1px solid var(--line);border-radius:12px;padding:18px}
+.res{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;margin-top:20px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr) 90px;gap:10px;align-items:center;margin:10px 0}
+.track{height:34px;background:var(--board);border-radius:6px;overflow:hidden}
+.fill{height:100%;border-radius:6px;transition:width .8s ease}
+.num{text-align:right;font:700 24px 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.big{font-size:clamp(56px,8vw,88px);font-weight:700;color:var(--acc)}
+label{display:grid;grid-template-columns:minmax(0,1fr) 96px;gap:10px;align-items:center;margin:8px 0;font-weight:600}
+input{font:16px Barlow,sans-serif;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;text-align:right}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.note{font-size:13px;color:var(--soft)}
+.hide{display:none!important}
+.pen{color:var(--acc);font-weight:700}
+@media(max-width:800px){#tidy{grid-template-columns:repeat(2,minmax(0,1fr))}.intro,.res{grid-template-columns:minmax(0,1fr)}.t{width:92px;font-size:12px;padding:6px}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr) auto}.cnt{grid-column:1/-1}.row{grid-template-columns:96px minmax(0,1fr) 70px}}
+@media(prefers-reduced-motion:reduce){.t,.fill{transition:none}}
+</style>
+</head>
+<body>
+<div class="band">
+  <div class="top">
+    <div>
+      <h1>“Aradığını bul” — 5S antrenmanı</h1>
+      <p>Livello Döşeme · iskelet hazırlama / döşeme tezgahı. Aynı malzemeleri önce dağınık tezgahta, sonra 5S uygulanmış adresli panoda arayın. Kronometre farkı gösterir.</p>
+    </div>
+    <button class="ghost" id="reset" type="button">Baştan başla</button>
+  </div>
+
+  <section id="intro">
+    <div class="intro">
+      <div class="card">
+        <h2>Nasıl oynanır?</h2>
+        <ol class="steps">
+          <li><b>1. tur — Dağınık tezgah:</b> 8 malzeme sırayla istenir. Tezgahta 12 gereksiz eşya da var ve her bulduğunuzda eşyalar yer değiştirir (gerçekte de yeri belli olmayan şey her seferinde başka yerdedir).</li>
+          <li><b>2. tur — 5S'li pano:</b> Gereksizler ayıklanmış, her şeyin renkli bölgesi ve adresi var. Yine 8 malzeme istenir.</li>
+          <li>Yanlış tıklama <span class="pen">+2 sn</span> ceza ekler.</li>
+          <li>Sonunda malzeme başına arama süreniz ve bölüm için aylık kazanç hesabı çıkar.</li>
+        </ol>
+      </div>
+      <div class="card">
+        <h2>Hazır mısınız?</h2>
+        <p>Oyuncu adı (isteğe bağlı) — sonuç bu cihazdaki listeye yazılır.</p>
+        <label style="grid-template-columns:minmax(0,1fr)"><input id="who" type="text" placeholder="Örn. Ahmet – Döşeme" style="text-align:left" maxlength="30"></label>
+        <p><button class="main" id="go" type="button">1. turu başlat</button></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="play" class="hide">
+    <div class="bar">
+      <div class="task" id="task">—</div>
+      <div class="clock" id="clock">0,0 sn</div>
+      <div class="cnt" id="cnt">1 / 8</div>
+    </div>
+    <div class="boardwrap">
+      <div id="mess" aria-label="Dağınık tezgah"></div>
+      <div id="tidyWrap" class="hide">
+        <div id="tidy" aria-label="5S uygulanmış gölge panosu"></div>
+        <p class="removed">Ayıkla adımı: boş koli, artık kumaş-sünger, çay bardağı, eski iş emri gibi 12 gereksiz eşya tezgahtan kaldırıldı.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="between" class="hide">
+    <div class="card" style="margin-top:20px">
+      <h2>1. tur bitti: <span id="r1">—</span></h2>
+      <p>Şimdi aynı tezgahın 5S uygulanmış halini göreceksiniz. Gereksizler ayıklandı, her malzemenin rengi ve adresi var. İstenen malzemenin bölgesi görevde yazacak — 5S'li alanda çalışan bunu zaten bilir.</p>
+      <p><button class="main" id="go2" type="button">2. turu başlat</button></p>
+    </div>
+  </section>
+
+  <section id="result" class="hide">
+    <div class="res">
+      <div class="card">
+        <h2>Malzeme başına ortalama arama süresi</h2>
+        <div class="row"><b>Dağınık tezgah</b><div class="track"><div class="fill" id="f1" style="width:0;background:#9a8f7d"></div></div><div class="num" id="a1">—</div></div>
+        <div class="row"><b>5S'li pano</b><div class="track"><div class="fill" id="f2" style="width:0;background:var(--ok)"></div></div><div class="num" id="a2">—</div></div>
+        <p>Arama süreniz <span class="big" id="pct">—</span> kısaldı.</p>
+        <p class="note" id="detail"></p>
+        <p><button class="main" id="again" type="button">Tekrar dene</button></p>
+      </div>
+      <div class="card">
+        <h2>Bölüme yansıması</h2>
+        <label>Kişi başı günlük arama sayısı <input id="n1" type="number" min="1" max="200" value="20"></label>
+        <label>Döşemede çalışan kişi <input id="n2" type="number" min="1" max="100" value="15"></label>
+        <label>Ayda iş günü <input id="n3" type="number" min="1" max="31" value="22"></label>
+        <p style="margin:14px 0 0">Aylık geri kazanılan süre</p>
+        <div class="big" id="hrs">—</div>
+        <p class="note" id="hrsNote"></p>
+        <p class="note">Varsayılan sayılar örnektir; kendi bölümünüzün değerlerini girin. Oyundaki süre gerçek tezgahtaki süreyle aynı değildir — fark oranı fikir verir.</p>
+      </div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <h2>Bu cihazdaki denemeler</h2>
+      <table><thead><tr><th>Oyuncu</th><th>Dağınık (sn/malzeme)</th><th>5S'li (sn/malzeme)</th><th>Kazanç</th></tr></thead><tbody id="hist"></tbody></table>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const Z=[
+ {k:'K',n:'Kesici aletler',c:'#c93c3c',i:['Döşeme makası','Kumaş makası','Maket bıçağı','Sünger bıçağı','Yedek bıçak ucu','Bileme taşı','Makas yağı']},
+ {k:'S',n:'Sabitleme',c:'#2f66c4',i:['Zımba tabancası','Zımba teli 8 mm','Zımba teli 10 mm','Zımba sökücü','Sprey yapıştırıcı','Tutkal tabancası','Tutkal çubuğu']},
+ {k:'B',n:'Bağlantı elemanı',c:'#b07d00',i:['Zamak dübel','Borale','Vida 4×16','Vida 4×30','Ayak takımı','Bağlantı pulu','Alyan anahtarı']},
+ {k:'Ö',n:'Ölçme ve işaret',c:'#2b8a52',i:['Şerit metre','Gönye','Tebeşir','Kalem','Etiket rulosu','İş emri föyü']},
+ {k:'P',n:'KKD',c:'#6d44b3',i:['Eldiven','Koruyucu gözlük','Toz maskesi','Kulak tıkacı']}
+];
+const JUNK=['Boş koli','Kumaş artığı','Sünger artığı','Çay bardağı','Eski iş emri','Kırık zımba teli','Boş tutkal kutusu','Yırtık eldiven','Eski etiket','Bant artığı','Boş sprey kutusu','Strafor parçası'];
+const ITEMS=[];Z.forEach(z=>z.i.forEach((name,j)=>ITEMS.push({name,z,addr:z.k+'-'+String(j+1).padStart(2,'0')})));
+const N=8,PEN=2000;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let round=0,targets=[],idx=0,t0=0,pen=0,times=[[],[]],pens=[0,0],timer=null;
+const fmt=ms=>(ms/1000).toFixed(1).replace('.',',')+' sn';
+function show(id){['intro','play','between','result'].forEach(s=>$(s).classList.toggle('hide',s!==id))}
+function drawMess(){
+  const b=$('mess'),W=b.clientWidth,H=b.clientHeight,cols=W<600?5:8,rows=Math.ceil((ITEMS.length+JUNK.length)/cols);
+  const all=shuf(ITEMS.map(x=>x.name).concat(JUNK));const cw=W/cols,ch=H/rows,tw=W<800?92:118;
+  const cells=shuf([...Array(cols*rows).keys()]);
+  b.innerHTML=all.map((n,i)=>{const c=cells[i],x=(c%cols)*cw+Math.random()*Math.max(0,cw-tw),y=Math.floor(c/cols)*ch+Math.random()*Math.max(0,ch-44);
+    const r=(Math.random()*50-25).toFixed(0);
+    return `<button type="button" class="t" data-n="${esc(n)}" style="left:${x.toFixed(0)}px;top:${y.toFixed(0)}px;transform:rotate(${r}deg)">${esc(n)}</button>`}).join('');
+}
+function drawTidy(){
+  $('tidy').innerHTML=Z.map(z=>`<div class="zone"><h3 style="background:${z.c}">${esc(z.n)}</h3>${ITEMS.filter(x=>x.z===z).map(x=>`<button type="button" class="slot" data-n="${esc(x.name)}"><b style="background:${z.c}">${x.addr}</b>${esc(x.name)}</button>`).join('')}</div>`).join('');
+}
+function ask(){
+  const t=targets[idx];
+  $('task').innerHTML=round===0?`<small>Bulun ve tıklayın</small>${esc(t.name)}`:`<small>Bulun ve tıklayın</small>${esc(t.name)}<span class="chip" style="background:${t.z.c}">${esc(t.z.n)} · ${t.addr}</span>`;
+  $('cnt').textContent=(idx+1)+' / '+N;pen=0;t0=performance.now();
+}
+function tick(){$('clock').textContent=fmt(performance.now()-t0+pen)}
+function start(r){
+  round=r;idx=0;times[r]=[];pens[r]=0;
+  const used=r===1?new Set(targets.map(t=>t.name)):new Set();
+  targets=shuf(ITEMS.filter(x=>!used.has(x.name))).slice(0,N);
+  show('play');$('mess').classList.toggle('hide',r!==0);$('tidyWrap').classList.toggle('hide',r!==1);
+  r===0?drawMess():drawTidy();ask();clearInterval(timer);timer=setInterval(tick,100);
+}
+function hit(el){
+  if(!el||!targets[idx])return;
+  if(el.dataset.n===targets[idx].name){
+    times[round].push(performance.now()-t0+pen);el.classList.add('good');idx++;
+    if(idx>=N){clearInterval(timer);setTimeout(()=>round===0?endOne():finish(),250);return}
+    setTimeout(()=>{if(round===0)drawMess();else el.classList.remove('good');ask()},200);
+  }else{pen+=PEN;pens[round]++;el.classList.add('bad');setTimeout(()=>el.classList.remove('bad'),400)}
+}
+$('mess').addEventListener('click',e=>hit(e.target.closest('.t')));
+$('tidy').addEventListener('click',e=>hit(e.target.closest('.slot')));
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function endOne(){$('r1').textContent='malzeme başına '+fmt(avg(times[0]));show('between')}
+let A1=0,A2=0;
+function calc(){
+  const s=Math.max(0,A1-A2)/1000,n1=+$('n1').value||0,n2=+$('n2').value||0,n3=+$('n3').value||0;
+  const h=s*n1*n2*n3/3600;
+  $('hrs').textContent=h.toFixed(1).replace('.',',')+' saat';
+  $('hrsNote').textContent=`${s.toFixed(1).replace('.',',')} sn × ${n1} arama × ${n2} kişi × ${n3} gün. Bu, yaklaşık ${(h/9.33).toFixed(1).replace('.',',')} tam vardiya (9 sa 20 dk net) eder.`;
+}
+['n1','n2','n3'].forEach(i=>$(i).addEventListener('input',calc));
+function hist(row){
+  let h=[];try{h=JSON.parse(localStorage.getItem('livello5s')||'[]')}catch(e){}
+  if(row){h.unshift(row);h=h.slice(0,8);try{localStorage.setItem('livello5s',JSON.stringify(h))}catch(e){}}
+  $('hist').innerHTML=h.length?h.map(r=>`<tr><td>${esc(r.w||'—')}</td><td class="n">${esc(r.a)}</td><td class="n">${esc(r.b)}</td><td class="n">${esc(r.p)}</td></tr>`).join(''):'<tr><td colspan="4">Henüz deneme yok.</td></tr>';
+}
+function finish(){
+  A1=avg(times[0]);A2=avg(times[1]);const p=A1>0?Math.round((1-A2/A1)*100):0,mx=Math.max(A1,A2);
+  show('result');
+  requestAnimationFrame(()=>{$('f1').style.width=(A1/mx*100)+'%';$('f2').style.width=(A2/mx*100)+'%'});
+  $('a1').textContent=fmt(A1);$('a2').textContent=fmt(A2);$('pct').textContent='%'+Math.max(p,0);
+  $('detail').textContent=`Toplam: dağınık ${fmt(times[0].reduce((s,x)=>s+x,0))} (${pens[0]} yanlış tıklama), 5S'li ${fmt(times[1].reduce((s,x)=>s+x,0))} (${pens[1]} yanlış tıklama).`;
+  calc();
+  hist({w:$('who').value.trim().slice(0,30),a:(A1/1000).toFixed(1).replace('.',','),b:(A2/1000).toFixed(1).replace('.',','),p:'%'+Math.max(p,0)});
+}
+$('go').addEventListener('click',()=>start(0));
+$('go2').addEventListener('click',()=>start(1));
+$('again').addEventListener('click',()=>start(0));
+$('reset').addEventListener('click',()=>{clearInterval(timer);show('intro')});
+const ro=new ResizeObserver(()=>{if(round===0&&!$('play').classList.contains('hide'))drawMess()});ro.observe($('mess'));
+hist();
+}
+</script>
+</body>
+</html>
